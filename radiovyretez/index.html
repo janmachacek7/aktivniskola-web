@@ -54,8 +54,8 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:14px}
 @media (max-width:1000px){.three{grid-template-columns:1fr}}
 
 /* === 16:9 plátno 1920×1080, škáluje se na okno === */
-html,body{height:100%;overflow:hidden;background:var(--bg)}
-.page{width:1920px;height:1080px;max-width:none;padding:26px 40px;transform-origin:0 0;position:absolute;left:0;top:0}
+html,body{background:var(--bg);overflow-x:hidden}
+.page{width:1920px;min-height:1080px;max-width:none;padding:26px 40px 50px;transform-origin:0 0;position:absolute;left:0;top:0}
 h1{font-size:52px;display:inline-block;margin-right:20px}
 .sub{display:inline;font-size:26px}
 .head{margin-bottom:14px}
@@ -76,8 +76,12 @@ h1{font-size:52px;display:inline-block;margin-right:20px}
 .blk.in{margin-left:22px}
 .step{font-size:21px;margin:9px 0}
 .goal,.think{font-size:20px;margin-top:10px;padding:10px 14px}
-footer{position:absolute;bottom:8px;left:0;right:0;margin:0}
-@media (max-width:1000px){.cols,.grid2,.three{grid-template-columns:auto}}
+footer{margin:14px 0 0}
+@media (max-width:1000px){.cols,.grid2,.three{grid-template-columns:minmax(0,1fr)}
+.page *{min-width:0}.stack{overflow-x:auto}.step,.goal,.think,.plus{overflow-wrap:anywhere}
+.page{position:static;width:auto;min-height:0;padding:16px;transform:none!important}
+.chain{flex-wrap:wrap;justify-content:center}
+h1{font-size:36px}.sub{display:block;font-size:20px}}
 .plus{margin-top:10px;background:#f3e8ff;border-left:8px solid var(--math);padding:10px 14px;border-radius:10px;font-size:20px}
 </style>
 </head>
@@ -155,8 +159,14 @@ for(let i=1;i<=N;i++){
 
 ch.innerHTML=h;
 const pg=document.querySelector('.page');
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);pg.style.transform=`scale(${s})`;pg.style.left=((innerWidth-1920*s)/2)+'px';pg.style.top=((innerHeight-1080*s)/2)+'px';}
-addEventListener('resize',fit);fit();
+function fit(){
+  if(innerWidth<=1000){pg.style.transform='';document.body.style.height='';return}
+  const H=pg.offsetHeight;let s=Math.min(innerWidth/1920,innerHeight/H);
+  if(s<innerWidth/1920*0.8)s=innerWidth/1920; // obsah vyšší než okno: šířka na celé okno, svisle se skroluje
+  pg.style.transform=`scale(${s})`;pg.style.left=Math.max(0,(innerWidth-1920*s)/2)+'px';pg.style.top=Math.max(0,(innerHeight-H*s)/2)+'px';
+  document.body.style.height=Math.ceil(H*s+Math.max(0,(innerHeight-H*s)/2))+'px';
+}
+addEventListener('resize',fit);addEventListener('load',fit);fit();
 </script>
 </body>
 </html>
