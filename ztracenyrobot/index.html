@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Online úniková hra z informatiky pro děti: pixely, algoritmus, podmínka, rádiová adresa a dvojková soustava.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Ztracený robot · Aktivní škola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: hra pro páťáky
+   IDEA dílna, kde robot po kouscích ožívá; každý zámek rozsvítí jedno písmeno na jeho hrudi
+   PICTURE velký robot s 5 kontrolkami R-O-B-O-T, nahoře
+   COLOUR teplá žlutá dílna, tmavě modrý inkoust, oranžová + tyrkys
+   TYPE Fredoka + Nunito
+   LAYOUT hlavička s robotem a časem, pod ní řada 5 zámků, pod ní aktivní zámek */
+:root{color-scheme:light dark;--bg:light-dark(#fff3d1,#17172e);--panel:light-dark(#ffffff,#22224a);--ink:light-dark(#1b1b3a,#f4f1e6);--soft:light-dark(#6b6888,#b7b4d4);--or:#ff5a36;--te:light-dark(#139c8d,#3fd1bf);--line:light-dark(#e8d9a8,#3a3a6e);--cell:light-dark(#f3ecd8,#2d2d5a);--ok:light-dark(#1d9a55,#4bd68a);--bad:light-dark(#d4322a,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(16px,3vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:28px;font-weight:600}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.robot{width:100%;height:auto;max-height:300px;display:block}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.chip{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;white-space:nowrap}
+.chip b{font-family:Fredoka,sans-serif;font-size:24px;font-variant-numeric:tabular-nums}
+.lead{color:var(--soft);max-width:46ch;margin:10px 0 0}
+.locks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:8px}
+.lk{font:600 18px Fredoka,sans-serif;background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:16px;padding:10px 6px;cursor:pointer;min-height:64px;text-align:center}
+.lk small{display:block;font:700 13px Nunito,sans-serif;color:var(--soft)}
+.lk.on{border-color:var(--or)}
+.lk.done{background:var(--te);border-color:var(--te);color:#fff}.lk.done small{color:#fff}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px);margin-top:16px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.lvl{display:flex;gap:6px}
+.lvl button,.btn{font:700 16px Nunito,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--cell);color:var(--ink);padding:10px 14px;cursor:pointer;min-height:44px}
+.lvl button.sel.e{background:var(--ok);border-color:var(--ok);color:#fff}
+.lvl button.sel.h{background:var(--or);border-color:var(--or);color:#fff}
+.lvl button:disabled{opacity:.5;cursor:default}
+.btn.go{background:var(--or);border-color:var(--or);color:#fff}
+.btn:hover,.lk:hover{filter:brightness(1.05)}
+.btn:focus-visible,.lk:focus-visible,.px:focus-visible{outline:3px solid var(--te);outline-offset:2px}
+.task{max-width:70ch;margin:0 0 14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,300px);aspect-ratio:1}
+.px{border:2px solid var(--line);border-radius:8px;background:var(--cell);cursor:pointer;padding:0}
+.px.b{background:var(--ink);border-color:var(--ink)}
+.code{font:700 18px/1.7 ui-monospace,Consolas,monospace;background:var(--cell);border-radius:12px;padding:12px 16px;white-space:pre;overflow-x:auto}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(100%,300px);aspect-ratio:1}
+.map div{border-radius:8px;background:var(--cell);display:grid;place-items:center;font:700 22px Fredoka,sans-serif}
+.map .w{background:#7a6a55}.map .r{background:var(--or);color:#fff}.map .t{background:var(--te);color:#fff}
+.arrows{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.arrows .btn{font-size:22px;min-width:52px}
+.seq{min-height:48px;font:700 24px Fredoka,sans-serif;background:var(--cell);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}
+.sit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:2px dashed var(--line)}
+.sit .opts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.opts .btn.sel{background:var(--te);border-color:var(--te);color:#fff}
+.msgs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.msgs li{background:var(--cell);border-radius:10px;padding:8px 12px;font:700 17px ui-monospace,Consolas,monospace}
+.lamps{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px}
+.lamp{display:grid;justify-items:center;gap:4px;font:700 18px Fredoka,sans-serif}
+.lamp button,.lamp span.bulb{width:56px;height:56px;border-radius:50%;border:3px solid var(--line);background:var(--cell);display:block;padding:0}
+.lamp button{cursor:pointer}
+.lamp .lit{background:#ffd23a;border-color:#e0a800;box-shadow:0 0 18px #ffd23a}
+input[type=text]{font:700 18px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,260px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.msg{font-weight:800;min-height:1.5em;margin-top:10px}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.hint{background:color-mix(in srgb,var(--te) 14%,transparent);border-radius:12px;padding:10px 14px;margin-top:10px}
+.final{text-align:center}
+.final .big{font:700 clamp(40px,8vw,72px) Fredoka,sans-serif;letter-spacing:.08em}
+.foot{color:var(--soft);font-size:14px}
+@media(max-width:700px){.top{grid-template-columns:1fr}.robot{max-height:220px}.two{grid-template-columns:1fr}.locks{grid-template-columns:repeat(3,minmax(0,1fr))}.sit{grid-template-columns:1fr}.sit .opts{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <section class="top">
+    <div>
+      <h1>Ztracený robot</h1>
+      <p class="lead">Robot Bit se rozbil a zamkl v dílně. Otevři 5 zámků v libovolném pořadí. Každý zámek rozsvítí jedno písmeno a s celým slovem otevřeš hlavní dveře. 🟢 lehká = 1 hvězda, 🔴 těžká = 2 hvězdy.</p>
+      <div id="start" class="row">
+        <input type="text" id="jmeno" placeholder="Tvoje jméno" maxlength="30" autocomplete="off">
+        <button class="btn go" id="startBtn">Začít hru</button>
+      </div>
+      <div class="stats" id="stats" hidden>
+        <span class="chip">⏱ <b id="cas">0:00</b></span>
+        <span class="chip">⭐ <b id="hvezdy">0</b></span>
+        <span class="chip">💡 <b id="napovedy">0</b></span>
+      </div>
+    </div>
+    <svg class="robot" id="robot" viewBox="0 0 420 300" role="img" aria-label="Robot s pěti kontrolkami"></svg>
+  </section>
+</div>
+
+<div class="band" id="hra" hidden>
+  <div class="locks" id="locks"></div>
+  <div class="card" id="panel"></div>
+</div>
+
+<div class="band"><p class="foot">Hra běží jen v tomto prohlížeči, nic se neukládá ani neodesílá. Na konci si vyfoť obrazovku (Chromebook: Ctrl + tlačítko s okny) a přilož ji do Classroomu.</p></div>
+
+<script>
+{
+const S={name:'',t0:0,pen:0,hints:0,cur:0,lvl:[0,0,0,0,0],done:[0,0,0,0,0],end:0,fin:0};
+const LET=['R','O','B','O','T'];
+const NAMES=['Pixely','Algoritmus','Podmínka','Rádio','Dvojková'];
+const norm=s=>String(s).trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const secs=()=>(S.end||Date.now())-S.t0;
+const stars=()=>S.done.reduce((a,d,i)=>a+(d?d:0),0);
+
+/* ---------- zámek 1: pixely ---------- */
+const PIX=[{t:['01010','11111','11111','01110','00100'],code:'01010\n11111\n11111\n01110\n00100',task:'Obrázek je zakódovaný po řádcích: <b>1 = černá</b>, <b>0 = bílá</b>. Klikáním vybarvi mřížku podle kódu.',hint:'Každý řádek kódu je jeden řádek mřížky zleva doprava. První řádek 01010: bílá, černá, bílá, černá, bílá.'},
+{t:['11111','10101','11111','10001','11111'],code:'5Č\n1Č 1B 1Č 1B 1Č\n5Č\n1Č 3B 1Č\n5Č',task:'Obrázek je zkomprimovaný: <b>3Č</b> znamená 3 černé za sebou, <b>2B</b> 2 bílé. Každý řádek má 5 políček. Vybarvi ho.',hint:'Řádek „1Č 3B 1Č“ = černá, bílá, bílá, bílá, černá. Tak se zmenšují soubory s obrázky (komprese).'}];
+let grid=Array(25).fill(0);
+
+/* ---------- zámek 2: algoritmus ---------- */
+const MAPS=[{w:[],goal:[2,3],max:10,task:'Naprogramuj robota (🤖) šipkami, ať dojede k baterii (🔋). Nejvíc 10 kroků.',hint:'Baterie je o 2 řádky níž a o 3 sloupce vpravo. Stačí ↓ ↓ → → →.'},
+{w:[[0,2],[1,2],[2,0],[2,4],[3,2],[4,2]],goal:[4,4],max:8,task:'Dojeď k baterii (🔋) a nenaraz do zdi (hnědá). Máš <b>přesně tolik kroků, kolik je nejkratší cesta: 8</b>.',hint:'Zeď uprostřed se dá obejít jen přes prostřední řádek. Začni ↓ → ↓.'}];
+let seq=[],running=0,rpos=[0,0];
+const MOV={'↑':[-1,0],'↓':[1,0],'←':[0,-1],'→':[0,1]};
+
+/* ---------- zámek 3: podmínka ---------- */
+const COND=[{rule:'KDYŽ je před robotem překážka,\n  PAK zatoč,\n  JINAK jeď rovně.',opts:['Zatoč','Rovně'],sits:[['Před robotem stojí krabice 📦',0],['Cesta je volná 🛣️',1],['Před robotem je zeď 🧱',0],['Krabice je za robotem, před ním volno',1]],hint:'Dívej se jen na to, co je PŘED robotem. Za ním na tom nezáleží.'},
+{rule:'KDYŽ svítí červená,\n  PAK stůj.\nJINAK KDYŽ je baterie pod 20 %,\n  PAK jeď nabíjet.\nJINAK jeď.',opts:['Stůj','Nabíjet','Jeď'],sits:[['🟢 zelená · baterie 50 %',2],['🔴 červená · baterie 10 %',0],['🟢 zelená · baterie 15 %',1],['🟢 zelená · baterie 20 %',2]],hint:'Podmínky se kontrolují shora. Červená vyhraje vždycky. A 20 % není „pod 20 %“.'}];
+let ans=[];
+
+/* ---------- zámek 4: rádio ---------- */
+const RAD=[{task:'Jsi robot <b>č. 4</b>. Rádiem letí zprávy všem, ale přečteš jen ty, které jsou <b>pro 4</b>. Poskládej z nich slovo.',msgs:['pro 3: A','pro 4: B','pro 1: C','pro 4: I','pro 2: D','pro 4: T'],sol:'BIT',hint:'Vezmi jen řádky „pro 4“ a jejich písmena čti shora dolů.'},
+{task:'Jsi robot <b>č. 4</b> ve <b>skupině 7</b>. Přečteš jen zprávy ze své skupiny, které jsou pro 4 <b>nebo pro 0</b> (0 = pro všechny). Poskládej slovo.',msgs:['sk 7 · pro 4: K','sk 3 · pro 4: X','sk 7 · pro 0: L','sk 7 · pro 2: M','sk 7 · pro 4: Í','sk 5 · pro 0: Z','sk 7 · pro 4: Č'],sol:'KLIC',hint:'Nejdřív škrtni všechny zprávy, které nejsou ze skupiny 7. Ze zbytku vezmi „pro 4“ a „pro 0“.'}];
+
+/* ---------- zámek 5: dvojková ---------- */
+const BIN=[{v:[8,4,2,1],on:[1,0,1,1],task:'Každá žárovka má svou hodnotu. Sečti hodnoty <b>rozsvícených</b> žárovek a napiš číslo.',hint:'Svítí 8, 2 a 1. Kolik je 8 + 2 + 1?'},
+{v:[16,8,4,2,1],target:19,task:'Rozsviť žárovky tak, aby součet jejich hodnot byl <b>19</b>. Klikáním je zapínáš a vypínáš.',hint:'Začni největší žárovkou, která se ještě vejde: 16. Zbývá 3 = 2 + 1.'}];
+let bulbs=[0,0,0,0,0];
+
+const HINTS=[PIX,MAPS,COND,RAD,BIN];
+
+function robotSVG(){
+  const lamps=LET.map((l,i)=>{const x=110+i*50,on=S.done[i];return `<circle cx="${x}" cy="175" r="20" fill="${on?'#ffd23a':'var(--cell)'}" stroke="${on?'#e0a800':'var(--line)'}" stroke-width="4"/><text x="${x}" y="183" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="22" fill="${on?'#1b1b3a':'var(--soft)'}">${on?l:'?'}</text>`}).join('');
+  const all=S.done.every(d=>d);
+  $('robot').innerHTML=`<rect x="0" y="270" width="420" height="30" rx="6" fill="var(--line)"/>
+  <line x1="210" y1="20" x2="210" y2="52" stroke="var(--ink)" stroke-width="6"/><circle cx="210" cy="16" r="10" fill="${all?'#ffd23a':'var(--or)'}"/>
+  <rect x="140" y="50" width="140" height="80" rx="22" fill="var(--te)"/>
+  <circle cx="180" cy="88" r="14" fill="#fff"/><circle cx="240" cy="88" r="14" fill="#fff"/>
+  <circle cx="${all?183:180}" cy="${all?86:92}" r="6" fill="#1b1b3a"/><circle cx="${all?243:240}" cy="${all?86:92}" r="6" fill="#1b1b3a"/>
+  <path d="${all?'M188 112 Q210 126 232 112':'M190 116 L230 116'}" stroke="#1b1b3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="80" y="140" width="260" height="120" rx="26" fill="var(--or)"/>
+  <rect x="40" y="155" width="34" height="80" rx="16" fill="var(--te)"/><rect x="346" y="155" width="34" height="80" rx="16" fill="var(--te)"/>
+  <rect x="120" y="255" width="40" height="20" rx="6" fill="var(--ink)"/><rect x="260" y="255" width="40" height="20" rx="6" fill="var(--ink)"/>${lamps}`;
+}
+
+function renderLocks(){
+  $('locks').innerHTML=NAMES.map((n,i)=>`<button class="lk ${S.cur===i?'on':''} ${S.done[i]?'done':''}" data-i="${i}">${i+1}. ${n}<small>${S.done[i]?'Otevřeno '+'⭐'.repeat(S.done[i]):'Zamčeno'}</small></button>`).join('')+
+  `<button class="lk ${S.cur===5?'on':''}" data-i="5" style="grid-column:1/-1">🚪 Hlavní dveře<small>Zadej slovo z kontrolek</small></button>`;
+  $('locks').querySelectorAll('.lk').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.i;render()});
+}
+function stats(){$('cas').textContent=fmt(secs()/1000+S.pen);$('hvezdy').textContent=stars();$('napovedy').textContent=S.hints}
+
+function head(i){
+  const d=S.done[i],l=S.lvl[i];
+  return `<div class="head"><h2>${i+1}. ${NAMES[i]}</h2><div class="lvl"><button class="e ${l===0?'sel':''}" data-l="0" ${d?'disabled':''}>🟢 Lehká</button><button class="h ${l===1?'sel':''}" data-l="1" ${d?'disabled':''}>🔴 Těžká</button></div></div>`;
+}
+function foot(i){return `<div class="row"><button class="btn go" id="check">Zkontrolovat</button><button class="btn" id="hintBtn">💡 Nápověda (+1 min)</button></div><div class="msg" id="msg"></div><div id="hintBox"></div>`}
+function say(t,ok){const m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'no')}
+function solve(i){
+  if(S.done[i])return;
+  S.done[i]=S.lvl[i]?2:1;
+  say('Otevřeno! Na robotovi se rozsvítilo písmeno '+LET[i]+'.',1);
+  robotSVG();stats();renderLocks();save();
+}
+
+function render(){
+  renderLocks();stats();robotSVG();
+  const p=$('panel'),i=S.cur;
+  if(i===5){
+    p.innerHTML=S.fin?finalHTML():`<div class="head"><h2>🚪 Hlavní dveře</h2></div><p class="task">Poskládej písmena z kontrolek na robotovi do slova (v pořadí zámků 1 až 5). Musíš mít otevřené všechny zámky.</p><div class="row"><input type="text" id="word" maxlength="10" autocomplete="off"><button class="btn go" id="check">Otevřít</button></div><div class="msg" id="msg"></div>`;
+    if(!S.fin)$('check').onclick=()=>{
+      if(!S.done.every(d=>d))return say('Ještě nejsou otevřené všechny zámky.',0);
+      if(norm($('word').value)!=='ROBOT')return say('Dveře se nehnuly. Zkus to znovu.',0);
+      S.fin=1;S.end=Date.now();clearInterval(tick);stats();save();render();
+    };
+    return;
+  }
+  const l=S.lvl[i];let body='';
+  if(i===0){const P=PIX[l];body=`<p class="task">${P.task}</p><div class="two"><div class="code">${P.code}</div><div class="grid5" id="g5">${grid.map((v,k)=>`<button class="px ${v?'b':''}" data-k="${k}" aria-label="políčko ${k+1}"></button>`).join('')}</div></div>`}
+  if(i===1){const M=MAPS[l];body=`<p class="task">${M.task}</p><div class="two"><div class="map" id="map"></div><div><div class="arrows">${Object.keys(MOV).map(a=>`<button class="btn ar">${a}</button>`).join('')}<button class="btn" id="undo">⌫</button><button class="btn" id="clr">Smazat</button></div><div class="seq" id="seq"></div><p class="foot" id="cnt"></p></div></div>`}
+  if(i===2){const C=COND[l];if(ans.length!==C.sits.length)ans=C.sits.map(()=>-1);body=`<p class="task">Robot se řídí tímto programem. Vyber, co udělá v každé situaci.</p><div class="code">${C.rule}</div>${C.sits.map((s,k)=>`<div class="sit"><span>${s[0]}</span><div class="opts">${C.opts.map((o,j)=>`<button class="btn op ${ans[k]===j?'sel':''}" data-k="${k}" data-j="${j}">${o}</button>`).join('')}</div></div>`).join('')}`}
+  if(i===3){const R=RAD[l];body=`<p class="task">${R.task}</p><ul class="msgs">${R.msgs.map(m=>`<li>📡 ${m}</li>`).join('')}</ul><div class="row"><input type="text" id="word" maxlength="12" autocomplete="off" placeholder="Slovo"></div>`}
+  if(i===4){const B=BIN[l];body=`<p class="task">${B.task}</p><div class="lamps">${B.v.map((v,k)=>B.on?`<div class="lamp"><span class="bulb ${B.on[k]?'lit':''}"></span>${v}</div>`:`<div class="lamp"><button class="${bulbs[k]?'lit':''}" data-k="${k}" aria-label="žárovka ${v}"></button>${v}</div>`).join('')}</div>${B.on?'<div class="row"><input type="text" id="word" maxlength="4" inputmode="numeric" placeholder="Číslo"></div>':''}`}
+  p.innerHTML=head(i)+body+(S.done[i]?`<div class="msg ok">Otevřeno ${'⭐'.repeat(S.done[i])} · písmeno ${LET[i]}</div>`:foot(i));
+  p.querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>{S.lvl[i]=+b.dataset.l;reset(i);render()});
+  wire(i);
+  if(!S.done[i]){
+    $('hintBtn').onclick=()=>{if($('hintBox').innerHTML)return;S.hints++;S.pen+=60;stats();$('hintBox').innerHTML=`<div class="hint">💡 ${HINTS[i][l].hint}</div>`;save()};
+  }
+}
+function reset(i){if(i===0)grid=Array(25).fill(0);if(i===1){seq=[];rpos=[0,0]}if(i===2)ans=[];if(i===4)bulbs=[0,0,0,0,0]}
+
+function drawMap(){
+  const M=MAPS[S.lvl[1]],m=$('map');if(!m)return;let h='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const w=M.w.some(x=>x[0]===r&&x[1]===c),R=rpos[0]===r&&rpos[1]===c,G=M.goal[0]===r&&M.goal[1]===c;h+=`<div class="${w?'w':R?'r':G?'t':''}">${R?'🤖':G?'🔋':''}</div>`}
+  m.innerHTML=h;$('seq').textContent=seq.join(' ')||'…';$('cnt').textContent=`Kroků: ${seq.length} / ${M.max}`;
+}
+function wire(i){
+  if(S.done[i])return;
+  if(i===0){$('g5').querySelectorAll('.px').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;grid[k]^=1;b.classList.toggle('b')});
+    $('check').onclick=()=>{const t=PIX[S.lvl[0]].t.join('');grid.join('')===t?solve(0):say('Obrázek ještě nesedí. Zkontroluj řádek po řádku.',0)}}
+  if(i===1){drawMap();
+    document.querySelectorAll('.ar').forEach(b=>b.onclick=()=>{if(running)return;if(seq.length<MAPS[S.lvl[1]].max){seq.push(b.textContent);rpos=[0,0];drawMap()}});
+    $('undo').onclick=()=>{if(!running){seq.pop();rpos=[0,0];drawMap()}};
+    $('clr').onclick=()=>{if(!running){seq=[];rpos=[0,0];drawMap()}};
+    $('check').textContent='▶ Spustit';
+    $('check').onclick=()=>{if(running)return;const M=MAPS[S.lvl[1]];rpos=[0,0];running=1;let k=0;
+      const step=()=>{if(k>=seq.length){running=0;(rpos[0]===M.goal[0]&&rpos[1]===M.goal[1])?solve(1):say('Robot k baterii nedojel. Uprav program.',0);return}
+        const d=MOV[seq[k++]],n=[rpos[0]+d[0],rpos[1]+d[1]];
+        if(n[0]<0||n[0]>4||n[1]<0||n[1]>4||M.w.some(x=>x[0]===n[0]&&x[1]===n[1])){running=0;drawMap();return say('Bum! Robot narazil v kroku '+k+'. Uprav program.',0)}
+        rpos=n;drawMap();setTimeout(step,350)};
+      drawMap();setTimeout(step,350)}}
+  if(i===2){document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{ans[+b.dataset.k]=+b.dataset.j;render()});
+    $('check').onclick=()=>{const C=COND[S.lvl[2]];if(ans.includes(-1))return say('Vyber odpověď u všech situací.',0);const bad=C.sits.filter((s,k)=>s[1]!==ans[k]).length;bad?say('Špatně: '+bad+'. Projdi program znovu shora.',0):solve(2)}}
+  if(i===3){$('check').onclick=()=>{norm($('word').value)===RAD[S.lvl[3]].sol?solve(3):say('To slovo to není. Které zprávy jsou opravdu pro Tebe?',0)}}
+  if(i===4){const B=BIN[S.lvl[4]];
+    if(!B.on)document.querySelectorAll('.lamp button').forEach(b=>b.onclick=()=>{bulbs[+b.dataset.k]^=1;b.classList.toggle('lit')});
+    $('check').onclick=()=>{if(B.on){norm($('word').value)==='11'?solve(4):say('Součet nesedí. Sčítej jen svítící žárovky.',0)}
+      else{const s=B.v.reduce((a,v,k)=>a+(bulbs[k]?v:0),0);s===B.target?solve(4):say('Teď máš součet '+s+'. Potřebuješ 19.',0)}}}
+}
+
+function finalHTML(){
+  const t=secs()/1000+S.pen;
+  return `<div class="final"><h2>Robot Bit je volný!</h2><div class="big">ROBOT</div><p style="font-size:22px"><b>${esc(S.name)}</b> · čas ${fmt(t)} · ⭐ ${stars()} z 10 · 💡 nápovědy ${S.hints}</p><p class="foot">${new Date().toLocaleString('cs-CZ')}</p><p>📸 Teď si vyfoť obrazovku a přilož ji do Classroomu.</p><button class="btn" id="again">Hrát znovu</button></div>`;
+}
+document.addEventListener('click',e=>{if(e.target.id==='again'){try{localStorage.removeItem('robot1')}catch(x){}location.reload()}});
+
+let tick;
+function save(){try{localStorage.setItem('robot1',JSON.stringify(S))}catch(x){}}
+function begin(){$('start').hidden=true;$('stats').hidden=false;$('hra').hidden=false;tick=setInterval(stats,1000);if(S.fin)clearInterval(tick);render()}
+$('startBtn').onclick=()=>{const n=$('jmeno').value.trim();if(!n){$('jmeno').focus();$('jmeno').placeholder='Napiš své jméno';return}S.name=n;S.t0=Date.now();save();begin()};
+$('jmeno').addEventListener('keydown',e=>{if(e.key==='Enter')$('startBtn').click()});
+try{const o=JSON.parse(localStorage.getItem('robot1')||'null');if(o&&o.name){Object.assign(S,o);begin()}}catch(x){}
+robotSVG();
+}
+</script>
+</body>
+</html>
