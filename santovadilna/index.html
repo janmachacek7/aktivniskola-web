@@ -46,6 +46,7 @@ h2{font-size:28px;font-weight:600}
 .btn:hover,.lk:hover{filter:brightness(1.05)}
 .btn:focus-visible,.lk:focus-visible{outline:3px solid var(--te);outline-offset:2px}
 .task{max-width:75ch;margin:0 0 14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.startb{width:100%;max-width:300px;height:auto;display:block;background:var(--cell);border-radius:14px}
 .code{font:700 17px/1.7 ui-monospace,Consolas,monospace;background:var(--cell);border-radius:12px;padding:12px 16px;white-space:pre;overflow-x:auto;margin:0 0 12px}
 .gifts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}
 .gift{width:64px;height:72px;border-radius:12px;background:var(--or);color:#fff;display:grid;place-items:center;font:700 22px Fredoka,sans-serif;position:relative;border:3px solid transparent}
@@ -75,7 +76,7 @@ input[type=text]{font:700 18px Nunito,sans-serif;padding:10px 12px;border-radius
 .final{text-align:center}
 .final .big{font:700 clamp(40px,8vw,72px) Fredoka,sans-serif;letter-spacing:.08em;color:var(--or)}
 .foot{color:var(--soft);font-size:14px}
-@media(max-width:760px){.top{grid-template-columns:1fr}.tree{max-height:200px}.locks{grid-template-columns:repeat(3,minmax(0,1fr))}.opts4{grid-template-columns:repeat(2,minmax(0,1fr))}.sit{grid-template-columns:1fr}.sit .opts{justify-content:flex-start}}
+@media(max-width:760px){.two{grid-template-columns:1fr}.top{grid-template-columns:1fr}.tree{max-height:200px}.locks{grid-template-columns:repeat(3,minmax(0,1fr))}.opts4{grid-template-columns:repeat(2,minmax(0,1fr))}.sit{grid-template-columns:1fr}.sit .opts{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -138,17 +139,20 @@ const edgeW=(G,a,b)=>{const e=G.e.find(x=>(x[0]===a&&x[1]===b)||(x[0]===b&&x[1]=
 const pathLen=G=>path.slice(1).reduce((s,v,i)=>s+edgeW(G,path[i],v),0);
 
 /* ---------- zámek 3: želví grafika ---------- */
-const TUR=[{prog:'Start: bod B5, želva se dívá dolů ↓\nvpřed 3\nvlevo\nvpřed 3\nvlevo\nvpřed 1\nvlevo\nvpřed 2\nvpravo\nvpřed 2\nvlevo\nvpřed 1',
-opts:[[[3,4],[3,1],[0,1],[0,2],[2,2],[2,4],[3,4]],[[1,4],[1,1],[4,1],[4,2],[2,2],[2,4],[1,4]],[[1,4],[1,1],[4,1],[4,3],[2,3],[2,4],[1,4]],[[1,4],[1,1],[3,1],[3,2],[2,2],[2,4],[1,4]]],sol:1,
-task:'Želva kreslí čáru tam, kudy leze. <b>vpřed 3</b> = 3 políčka dopředu, <b>vlevo / vpravo</b> = otočí se o 90° na <b>svou</b> levou / pravou stranu. Který obrázek nakreslí tento program?',hint:'Když se želva dívá dolů, její levá ruka míří doprava (k E). Kresli si to prstem po mřížce: z B5 dolů na B2, pak doprava na E2…'},
-{prog:'Start: bod A1, želva se dívá doprava →\nopakuj 3krát:\n    vpřed 1\n    vlevo\n    vpřed 1\n    vpravo\nvpravo\nvpřed 3\nvpravo\nvpřed 3',
-opts:[[[0,0],[0,1],[1,1],[1,2],[2,2],[2,3],[3,3],[3,0],[0,0]],[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[0,3],[0,0]],[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[3,0],[0,0]],[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[4,3],[4,4],[4,0],[0,0]]],sol:2,
+const TUR=[{prog:'Start: bod B5, želva se dívá dolů ↓ (k B1)\nvpřed 3\nvlevo\nvpřed 3\nvlevo\nvpřed 1\nvlevo\nvpřed 2\nvpravo\nvpřed 2\nvlevo\nvpřed 1',
+start:[1,4,'d'],opts:[[[3,4],[3,1],[0,1],[0,2],[2,2],[2,4],[3,4]],[[1,4],[1,1],[4,1],[4,2],[2,2],[2,4],[1,4]],[[1,4],[1,1],[4,1],[4,3],[2,3],[2,4],[1,4]],[[1,4],[1,1],[3,1],[3,2],[2,2],[2,4],[1,4]]],sol:1,
+task:'Želva kreslí čáru tam, kudy leze. <b>vpřed 3</b> = 3 políčka dopředu, <b>vlevo / vpravo</b> = otočí se o 90° na <b>svou</b> levou / pravou stranu (jako bys byl želvou Ty: když jdeš dolů, Tvoje levá ruka míří doprava). Který obrázek nakreslí tento program?',hint:'Když se želva dívá dolů, její levá ruka míří doprava (k E). Kresli si to prstem po mřížce: z B5 dolů na B2, pak doprava na E2…'},
+{prog:'Start: bod A1, želva se dívá doprava → (k E1)\nopakuj 3krát:\n    vpřed 1\n    vlevo\n    vpřed 1\n    vpravo\nvpravo\nvpřed 3\nvpravo\nvpřed 3',
+start:[0,0,'r'],opts:[[[0,0],[0,1],[1,1],[1,2],[2,2],[2,3],[3,3],[3,0],[0,0]],[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[0,3],[0,0]],[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[3,0],[0,0]],[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[4,3],[4,4],[4,0],[0,0]]],sol:2,
 task:'Program má <b>cyklus</b>: řádky odsazené pod „opakuj 3krát“ se provedou třikrát po sobě, pak program pokračuje dál. Který obrázek želva nakreslí?',hint:'Jedno opakování udělá jeden schod: kousek doprava, kousek nahoru a želva se zase dívá doprava. Tři schody ji dovedou do D4. Kam se pak otočí „vpravo“, když se dívá doprava?'}];
 let pick=-1;
-function turSVG(pts){const X=x=>30+x*40,Y=y=>190-y*40;let g='';
+function startMark(st,X,Y,big){const [x,y,d]=st,cx=X(x),cy=Y(y),L=big?34:26,dx=d==='d'?0:L,dy=d==='d'?L:0,r=big?11:8;return `<line x1="${cx}" y1="${cy}" x2="${cx+dx}" y2="${cy+dy}" stroke="#1d9a55" stroke-width="${big?6:5}"/><polygon points="${d==='d'?`${cx-r},${cy+dy-r} ${cx+r},${cy+dy-r} ${cx},${cy+dy+r/2}`:`${cx+dx-r},${cy-r} ${cx+dx-r},${cy+r} ${cx+dx+r/2},${cy}`}" fill="#1d9a55"/><circle cx="${cx}" cy="${cy}" r="${big?14:9}" fill="#1d9a55" stroke="#fff" stroke-width="3"/>`}
+function startSVG(st){const X=x=>40+x*50,Y=y=>230-y*50;let g='';for(let i=0;i<5;i++){g+=`<text x="${X(i)}" y="262" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${'ABCDE'[i]}</text><text x="12" y="${Y(i)+6}" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${i+1}</text>`;for(let j=0;j<5;j++)g+=`<circle cx="${X(i)}" cy="${Y(j)}" r="4" fill="currentColor" opacity=".4"/>`}
+  const [x,y,d]=st;return `<svg class="startb" viewBox="0 0 260 272" role="img" aria-label="Start želvy">${g}${startMark(st,X,Y,1)}<text x="${X(x)+(d==='d'?-22:0)}" y="${Y(y)+(d==='d'?8:-22)}" text-anchor="middle" font-size="22">🐢</text></svg>`}
+function turSVG(pts,st){const X=x=>30+x*40,Y=y=>190-y*40;let g='';
   for(let i=0;i<5;i++){g+=`<text x="${X(i)}" y="214" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${'ABCDE'[i]}</text><text x="10" y="${Y(i)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${i+1}</text>`;
     for(let j=0;j<5;j++)g+=`<circle cx="${X(i)}" cy="${Y(j)}" r="3" fill="currentColor" opacity=".35"/>`}
-  return `<svg viewBox="0 0 210 222">${g}<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="color-mix(in srgb,var(--te) 25%,transparent)" stroke="var(--or)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+  return `<svg viewBox="0 0 210 222">${g}<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="color-mix(in srgb,var(--te) 25%,transparent)" stroke="var(--or)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${startMark(st,X,Y,0)}</svg>`}
 
 /* ---------- zámek 4: logická hradla ---------- */
 const GATE=[{rule:'Stromek SVÍTÍ, když\n  vypínač A je ZAPNUTÝ\n  A ZÁROVEŇ\n  vypínač B NENÍ zapnutý.',in:['A','B'],rows:[[1,0,1],[1,1,0],[0,0,0],[0,1,0]],hint:'Stromek svítí jen v jediném případě: A je zapnutý a B vypnutý. Všechno ostatní = nesvítí.'},
@@ -205,7 +209,7 @@ function render(){
     body=`<p class="task">${T.task}</p><div class="gifts">${order.map((w,k)=>`<div class="gift ${w%2?'':'g2'}"><span>${T.hide&&!S.done[0]?'?':w+' kg'}</span></div>${k<order.length-1?`<div class="sw">${T.hide?`<button class="btn wg" data-k="${k}" aria-label="porovnat">⚖️</button>`:''}<div class="cmp">${T.hide&&cmp[k]?cmp[k]:''}</div><button class="btn sx" data-k="${k}" aria-label="prohodit">⇄</button></div>`:''}`).join('')}</div><p class="foot">Prohození: <b>${swaps}</b> / nejvýš ${max}</p><div class="row"><button class="btn" id="again0">↺ Začít znovu</button></div>`}
   if(i===1){const G=GR[l];const ok=path[path.length-1]==='S';
     body=`<p class="task">${G.task}</p>${graphSVG(G)}<div class="path">Trasa: ${path.map(v=>G.n.find(x=>x[0]===v)[1]).join(' → ')} · <b>${pathLen(G)} km</b></div><div class="row"><button class="btn" id="undo">⌫ Zpět</button><button class="btn" id="clr">Smazat trasu</button></div>`}
-  if(i===2){const T=TUR[l];body=`<p class="task">${T.task}</p><div class="code">${T.prog}</div><div class="opts4">${T.opts.map((o,k)=>`<button class="opt ${pick===k?'sel':''}" data-k="${k}">${'ABCD'[k]}${turSVG(o)}</button>`).join('')}</div>`}
+  if(i===2){const T=TUR[l];body=`<p class="task">${T.task}</p><div class="two"><div class="code">${T.prog}</div><div><p class="foot" style="margin:0 0 4px"><b>Start:</b> 🟢 zelený bod = kde želva stojí, šipka = kam se dívá. Sloupce A–E, řádky 1–5.</p>${startSVG(T.start)}</div></div><div class="opts4">${T.opts.map((o,k)=>`<button class="opt ${pick===k?'sel':''}" data-k="${k}">${'ABCD'[k]}${turSVG(o,T.start)}</button>`).join('')}</div>`}
   if(i===3){const G=GATE[l];if(ans.length!==G.rows.length)ans=G.rows.map(()=>-1);
     body=`<p class="task">Elfové zapojili světýlka na stromku přes logická hradla. Pro každé nastavení vypínačů urči, jestli stromek svítí.</p><div class="code">${G.rule}</div>${G.rows.map((r,k)=>`<div class="sit"><span>${G.in.map((n,j)=>`<b>${n}</b> ${sw(r[j])}`).join(' &nbsp; ')}</span><div class="opts">${['💡 Svítí','🌑 Nesvítí'].map((o,j)=>`<button class="btn op ${ans[k]===j?'sel':''}" data-k="${k}" data-j="${j}">${o}</button>`).join('')}</div></div>`).join('')}`}
   if(i===4){const B=BUG[l];body=`<p class="task">${B.task}</p><div class="prog">${B.lines.map((t,k)=>`<button class="ln ${line===k?'sel':''}" data-k="${k}">${k+1}  ${esc(t)}</button>`).join('')}</div>`}
