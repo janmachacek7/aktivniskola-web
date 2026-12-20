@@ -59,7 +59,7 @@ label{font-weight:700;display:block;margin-top:12px}
   <div class="top">
     <div>
       <h1>🔐 Tajná mřížka</h1>
-      <p class="lead">Každé písmeno = 2 čísla: <b>nejdřív řádek, pak sloupec</b>.</p>
+      <p class="lead">Každé písmeno = 2 čísla: <b>nejdřív sloupec (→), pak řádek (↓)</b>, jako x a y v matematice.</p>
     </div>
     <nav class="steps" id="steps">
       <button class="st on" data-s="1">1 Rozlušti</button>
@@ -75,7 +75,7 @@ label{font-weight:700;display:block;margin-top:12px}
     <section class="card">
       <h2>Klíč</h2>
       <table class="grid" id="grid" aria-label="Tajná mřížka"></table>
-      <div class="tip">Vzor: <b>S</b> je v řádku 4, sloupci 1 → <b>41</b>. Pozor: <b>14</b> je D!<br>Klikni na písmeno a uvidíš jeho číslo.</div>
+      <div class="tip">Vzor: <b>S</b> je ve sloupci 1, řádku 4 → <b>14</b>. Pozor: <b>41</b> je D!<br>Klikni na písmeno a uvidíš jeho číslo.</div>
       <div class="code" id="peek" aria-live="polite"></div>
     </section>
 
@@ -84,11 +84,11 @@ label{font-weight:700;display:block;margin-top:12px}
       <div data-p="1">
         <h2>Úkol 1: Rozlušti dvě zprávy</h2>
         <p>Pod každé číslo napiš písmeno z mřížky. Správné písmeno zezelená.</p>
-        <div class="tip">Příklad: <b>13</b> → řádek 1, sloupec 3 → <b>C</b></div>
+        <div class="tip">Příklad: <b>31</b> → sloupec 3, řádek 1 → <b>C</b></div>
         <label>První zpráva</label>
-        <div class="boxes" data-msg="31-23-41-15 / 41-34-26-32-15-32-11"></div>
+        <div class="boxes" data-msg="13-32-14-51 / 14-43-62-23-51-23-11"></div>
         <label>Druhá zpráva</label>
-        <div class="boxes" data-msg="25-26-23-13 / 24-15 / 42-11-24-32-51"></div>
+        <div class="boxes" data-msg="52-62-32-31 / 42-51 / 24-11-42-23-15"></div>
         <div class="pct" id="pct1">Rozluštěno 0 %</div>
         <div class="msg" id="m1"></div>
       </div>
@@ -113,7 +113,7 @@ label{font-weight:700;display:block;margin-top:12px}
         <h2>Úkol 3: Rozlušti zprávu od souseda</h2>
         <p>Opiš čísla ze sousedovy obrazovky a napiš, co znamenají.</p>
         <label>Čísla od souseda</label>
-        <input type="text" id="nb" placeholder="např. 41-33-44-11" autocomplete="off">
+        <input type="text" id="nb" placeholder="např. 14-33-44-11" autocomplete="off">
         <label>Rozluštěno</label>
         <input type="text" id="nbt" autocomplete="off">
         <div class="row"><button class="btn go" id="c3">Zkontrolovat</button></div>
@@ -132,8 +132,8 @@ label{font-weight:700;display:block;margin-top:12px}
       <!-- 5 -->
       <div data-p="5" hidden>
         <h2>⭐ Výzva: najdi chybu</h2>
-        <p>Agent zakódoval <b>AHOJ</b> jako:</p>
-        <div class="code">11-22-33-42</div>
+        <p>Spolužák zakódoval <b>AHOJ</b> jako:</p>
+        <div class="code">11-22-33-24</div>
         <p>Které číslo je špatně a jaké tam má být?</p>
         <div class="row">
           <input type="text" id="bad" placeholder="špatně" style="max-width:140px" autocomplete="off">
@@ -158,7 +158,7 @@ label{font-weight:700;display:block;margin-top:12px}
 
 <script>
 const G=["ABCDEF","GHIJKL","MNOPQR","STUVWX","YZ"];
-const pos={};G.forEach((r,i)=>[...r].forEach((c,j)=>pos[c]=""+(i+1)+(j+1)));
+const pos={};G.forEach((r,i)=>[...r].forEach((c,j)=>pos[c]=""+(j+1)+(i+1)));
 const back=Object.fromEntries(Object.entries(pos).map(([k,v])=>[v,k]));
 const norm=s=>s.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z ]/g,"").replace(/\s+/g," ").trim();
 const enc=s=>norm(s).split(" ").map(w=>[...w].map(c=>pos[c]).join("-")).join(" / ");
@@ -173,7 +173,7 @@ t.innerHTML=h;
 let typing=[];
 t.addEventListener("click",e=>{const td=e.target.closest("td[data-c]");if(!td)return;
   td.classList.add("flash");setTimeout(()=>td.classList.remove("flash"),350);
-  const c=td.dataset.c;$("peek").textContent=`${c} = ${pos[c]} (řádek ${pos[c][0]}, sloupec ${pos[c][1]})`;
+  const c=td.dataset.c;$("peek").textContent=`${c} = ${pos[c]} (sloupec ${pos[c][0]}, řádek ${pos[c][1]})`;
   if(!document.querySelector('[data-p="2"]').hidden){typing.push(pos[c]);showMine()}});
 
 // navigace
@@ -216,8 +216,8 @@ $("c4").onclick=()=>{const v=$("why").value.trim();const ok=v.split(/\s+/).lengt
   mark(4,ok,$("m4"),ok?"✅ Uloženo. Mrkni na ⭐ Výzvu, nebo rovnou na 📸 Hotovo.":"❌ Napiš celou větu (aspoň 4 slova).")};
 
 // 5
-$("c5").onclick=()=>{const ok=$("bad").value.trim()==="42"&&$("good").value.trim()==="24";
-  mark(5,ok,$("m5"),ok?"⭐ Přesně! J je v řádku 2, sloupci 4 → 24. Pořadí čísel je důležité.":"❌ Zkus to znovu. Najdi každé písmeno AHOJ v mřížce.")};
+$("c5").onclick=()=>{const ok=$("bad").value.trim()==="24"&&$("good").value.trim()==="42";
+  mark(5,ok,$("m5"),ok?"⭐ Přesně! J je ve sloupci 4, řádku 2 → 42. Pořadí čísel je důležité.":"❌ Zkus to znovu. Najdi každé písmeno AHOJ v mřížce.")};
 
 // 6
 function final(){
