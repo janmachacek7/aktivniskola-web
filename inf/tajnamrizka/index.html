@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tajná mřížka · Informatika 5. ročník</title>
+<style>
+:root{--bg:#fff6dc;--panel:#fff;--ink:#1b1b3a;--soft:#5f5c7d;--or:#e2452a;--te:#0f8a7d;--line:#e8d9a8;--cell:#f6efd9;--ok:#1d8a4c;--bad:#c62f27;--hi:#ffd84d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0}
+h2{font-size:24px;margin:0 0 8px}
+.lead{color:var(--soft);margin:4px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.st{border:3px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:16px;color:var(--ink)}
+.st.on{border-color:var(--or)}
+.st.done{background:var(--te);border-color:var(--te);color:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;margin-top:16px}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:18px}
+table.grid{border-collapse:separate;border-spacing:4px;margin:0 auto}
+.grid th{color:var(--soft);font-size:15px;width:44px;height:30px}
+.grid td{width:48px;height:48px;text-align:center;font-weight:800;font-size:22px;background:var(--cell);border-radius:10px;cursor:pointer;user-select:none}
+.grid td.empty{background:transparent;cursor:default}
+.grid td:hover:not(.empty){background:var(--hi)}
+.grid td.flash{background:var(--te);color:#fff}
+.tip{background:#eef8f6;border-left:6px solid var(--te);border-radius:10px;padding:8px 12px;margin-top:12px;font-size:16px}
+.code{font-family:Consolas,monospace;font-size:22px;letter-spacing:1px;background:var(--cell);border-radius:10px;padding:8px 12px;margin:6px 0;word-break:break-word;min-height:46px}
+input[type=text],textarea{font:inherit;font-size:20px;width:100%;padding:10px 12px;border:3px solid var(--line);border-radius:12px;text-transform:uppercase}
+textarea{text-transform:none;min-height:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{font-family:inherit;font-weight:700;font-size:17px;border-radius:12px;border:2px solid var(--line);background:var(--cell);color:var(--ink);padding:10px 16px;cursor:pointer;min-height:46px}
+.btn.go{background:var(--or);border-color:var(--or);color:#fff}
+.msg{font-weight:700;margin-top:8px;min-height:1.5em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+label{font-weight:700;display:block;margin-top:12px}
+.dice{font-size:44px;cursor:pointer;background:none;border:none}
+.final{text-align:center}
+.final ul{list-style:none;padding:0;font-size:22px;text-align:left;display:inline-block}
+.final li{margin:6px 0}
+.big{font-size:56px}
+.small{font-size:15px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>🔐 Tajná mřížka</h1>
+      <p class="lead">Jsi tajný agent. Každé písmeno = 2 čísla: <b>nejdřív řádek, pak sloupec</b>.</p>
+    </div>
+    <nav class="steps" id="steps">
+      <button class="st on" data-s="1">1 Rozlušti</button>
+      <button class="st" data-s="2">2 Zakóduj</button>
+      <button class="st" data-s="3">3 Soused</button>
+      <button class="st" data-s="4">4 Klíč</button>
+      <button class="st" data-s="5">⭐ Výzva</button>
+      <button class="st" data-s="6">📸 Hotovo</button>
+    </nav>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <h2>Klíč</h2>
+      <table class="grid" id="grid" aria-label="Tajná mřížka"></table>
+      <div class="tip">Vzor: <b>S</b> je v řádku 4, sloupci 1 → <b>41</b>. Pozor: <b>14</b> je D!<br>Klikni na písmeno a uvidíš jeho číslo.</div>
+      <div class="code" id="peek" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <!-- 1 -->
+      <div data-p="1">
+        <h2>1 · Rozlušti 2 zprávy od agentů</h2>
+        <p>Piš bez háčků a čárek. Lomítko / je mezera mezi slovy.</p>
+        <label>Zpráva a)</label>
+        <div class="code">31-23-41-15 / 41-34-26-32-15-32-11</div>
+        <input type="text" id="a1" autocomplete="off">
+        <label>Zpráva b)</label>
+        <div class="code">25-26-23-13 / 24-15 / 42-11-24-32-51</div>
+        <input type="text" id="a2" autocomplete="off">
+        <div class="row"><button class="btn go" id="c1">Zkontrolovat</button></div>
+        <div class="msg" id="m1"></div>
+      </div>
+
+      <!-- 2 -->
+      <div data-p="2" hidden>
+        <h2>2 · Zakóduj svou zprávu</h2>
+        <p>Hoď kostkou a zakóduj zprávu se svým číslem. <b>Klikej na písmena v mřížce.</b></p>
+        <div class="row" style="align-items:center"><button class="dice" id="dice" title="Hodit kostkou">🎲</button><span id="task" style="font-size:22px;font-weight:800"></span></div>
+        <label>Tvůj kód (pro souseda)</label>
+        <div class="code" id="mine"></div>
+        <div class="row">
+          <button class="btn" id="space">/ mezera</button>
+          <button class="btn" id="back">⌫ smazat</button>
+          <button class="btn go" id="c2">Zkontrolovat</button>
+        </div>
+        <div class="msg" id="m2"></div>
+      </div>
+
+      <!-- 3 -->
+      <div data-p="3" hidden>
+        <h2>3 · Rozlušti zprávu od souseda</h2>
+        <p>Opiš čísla ze sousedovy obrazovky a napiš, co znamenají.</p>
+        <label>Čísla od souseda</label>
+        <input type="text" id="nb" placeholder="např. 41-33-44-11" autocomplete="off">
+        <label>Rozluštěno</label>
+        <input type="text" id="nbt" autocomplete="off">
+        <div class="row"><button class="btn go" id="c3">Zkontrolovat</button></div>
+        <div class="msg" id="m3"></div>
+      </div>
+
+      <!-- 4 -->
+      <div data-p="4" hidden>
+        <h2>4 · Proč klíč nikomu neukazuješ?</h2>
+        <p>Napiš <b>jednu celou větou</b>. Bez jmen a hesel.</p>
+        <textarea id="why" maxlength="200"></textarea>
+        <div class="row"><button class="btn go" id="c4">Uložit větu</button></div>
+        <div class="msg" id="m4"></div>
+      </div>
+
+      <!-- 5 -->
+      <div data-p="5" hidden>
+        <h2>⭐ Výzva: najdi chybu</h2>
+        <p>Agent zakódoval <b>AHOJ</b> jako:</p>
+        <div class="code">11-22-33-42</div>
+        <p>Které číslo je špatně a jaké tam má být?</p>
+        <div class="row">
+          <input type="text" id="bad" placeholder="špatně" style="max-width:140px" autocomplete="off">
+          <input type="text" id="good" placeholder="správně" style="max-width:140px" autocomplete="off">
+          <button class="btn go" id="c5">Zkontrolovat</button>
+        </div>
+        <div class="msg" id="m5"></div>
+      </div>
+
+      <!-- 6 -->
+      <div data-p="6" hidden class="final">
+        <div class="big" id="medal">🕵️</div>
+        <h2 id="ftitle">Agentský průkaz</h2>
+        <ul id="flist"></ul>
+        <p id="fwhy" style="font-style:italic"></p>
+        <p class="small" id="fdate"></p>
+        <div class="tip" style="text-align:left">📸 Udělej snímek obrazovky: <b>Win + Shift + S</b> (Chromebook: <b>Ctrl + Shift + 🔲</b>) a vlož ho do úkolu v Učebně. Pak klikni <b>Odevzdat</b>.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const G=["ABCDEF","GHIJKL","MNOPQR","STUVWX","YZ"];
+const pos={};G.forEach((r,i)=>[...r].forEach((c,j)=>pos[c]=""+(i+1)+(j+1)));
+const back=Object.fromEntries(Object.entries(pos).map(([k,v])=>[v,k]));
+const norm=s=>s.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z ]/g,"").replace(/\s+/g," ").trim();
+const enc=s=>norm(s).split(" ").map(w=>[...w].map(c=>pos[c]).join("-")).join(" / ");
+const dec=s=>s.split("/").map(w=>(w.match(/\d\d/g)||[]).map(n=>back[n]||"?").join("")).join(" ").trim();
+const $=id=>document.getElementById(id);
+const done={1:false,2:false,3:false,4:false,5:false};
+
+// mřížka
+const t=$("grid");let h="<tr><th></th>"+[1,2,3,4,5,6].map(n=>`<th>${n}</th>`).join("")+"</tr>";
+G.forEach((r,i)=>{h+=`<tr><th>${i+1}</th>`;for(let j=0;j<6;j++){const c=r[j];h+=c?`<td data-c="${c}">${c}</td>`:`<td class="empty"></td>`}h+="</tr>"});
+t.innerHTML=h;
+let typing=[];
+t.addEventListener("click",e=>{const td=e.target.closest("td[data-c]");if(!td)return;
+  td.classList.add("flash");setTimeout(()=>td.classList.remove("flash"),350);
+  const c=td.dataset.c;$("peek").textContent=`${c} = ${pos[c]} (řádek ${pos[c][0]}, sloupec ${pos[c][1]})`;
+  if(!document.querySelector('[data-p="2"]').hidden){typing.push(pos[c]);showMine()}});
+
+// navigace
+function go(s){document.querySelectorAll("[data-p]").forEach(p=>p.hidden=p.dataset.p!=s);
+  document.querySelectorAll(".st").forEach(b=>b.classList.toggle("on",b.dataset.s==s));if(s==6)final()}
+$("steps").addEventListener("click",e=>{const b=e.target.closest(".st");if(b)go(b.dataset.s)});
+function mark(n,ok,el,txt){if(ok){done[n]=true;document.querySelector(`.st[data-s="${n}"]`).classList.add("done")}
+  el.className="msg "+(ok?"ok":"bad");el.textContent=txt}
+
+// 1
+$("c1").onclick=()=>{const a=norm($("a1").value),b=norm($("a2").value);
+  const okA=a==="MISE SPLNENA",okB=b==="KLIC JE TAJNY";
+  mark(1,okA&&okB,$("m1"),okA&&okB?"✅ Výborně, obě zprávy jsou správně! Pokračuj krokem 2.":
+   `❌ ${okA?"a) je správně, ":"Zkontroluj a). "}${okB?"b) je správně.":"Zkontroluj b)."} Tip: nejdřív řádek, pak sloupec.`)};
+
+// 2
+const MSG=["SRAZ U LAVICKY","HLEDEJ ZELENOU KNIHU","POKLAD JE POD KVETINOU","HESLO NIKOMU NERIKEJ","ZITRA HRAJEME HRU","ROBOT SPI"];
+let myMsg="";
+$("dice").onclick=()=>{const n=1+Math.floor(Math.random()*6);myMsg=MSG[n-1];$("task").textContent=`${n}: ${myMsg}`;typing=[];showMine();$("m2").textContent=""};
+function showMine(){$("mine").textContent=typing.join("-").replace(/-?\/-?/g," / ")}
+$("space").onclick=()=>{typing.push("/");showMine()};
+$("back").onclick=()=>{typing.pop();showMine()};
+$("c2").onclick=()=>{if(!myMsg){mark(2,false,$("m2"),"Nejdřív hoď kostkou 🎲");return}
+  const ok=$("mine").textContent.replace(/\s/g,"")===enc(myMsg).replace(/\s/g,"");
+  mark(2,ok,$("m2"),ok?"✅ Kód je správně! Ukaž ho sousedovi (krok 3 dělá on).":"❌ Někde je chyba. Porovnej písmeno po písmenu (⌫ smaže poslední).")};
+
+// 3
+$("c3").onclick=()=>{const nums=$("nb").value;const real=dec(nums);
+  if(!/\d\d/.test(nums)){mark(3,false,$("m3"),"Nejdřív opiš čísla od souseda.");return}
+  const ok=norm($("nbt").value)===norm(real)&&!real.includes("?");
+  mark(3,ok,$("m3"),ok?"✅ Rozluštěno správně!":"❌ Ještě ne. Zkontroluj čísla i písmena se sousedem.")};
+
+// 4
+$("c4").onclick=()=>{const v=$("why").value.trim();const ok=v.split(/\s+/).length>=4;
+  mark(4,ok,$("m4"),ok?"✅ Uloženo. Mrkni na ⭐ Výzvu, nebo rovnou na 📸 Hotovo.":"❌ Napiš celou větu (aspoň 4 slova).")};
+
+// 5
+$("c5").onclick=()=>{const ok=$("bad").value.trim()==="42"&&$("good").value.trim()==="24";
+  mark(5,ok,$("m5"),ok?"⭐ Přesně! J je v řádku 2, sloupci 4 → 24. Pořadí čísel je důležité.":"❌ Zkus to znovu. Najdi každé písmeno AHOJ v mřížce.")};
+
+// 6
+function final(){
+  const items=[["Rozluštil(a) jsem 2 zprávy",done[1]],["Zakódoval(a) jsem zprávu",done[2]],["Rozluštil(a) jsem zprávu souseda",done[3]],["Napsal(a) jsem, proč chránit klíč",done[4]],["⭐ Výzva",done[5]]];
+  $("flist").innerHTML=items.map(([t,d])=>`<li>${d?"✅":"⬜"} ${t}</li>`).join("");
+  const core=[done[1],done[2]&&done[3],done[4]].filter(Boolean).length;
+  $("medal").textContent=core===3?(done[5]?"🏅⭐":"🏅"):"🕵️";
+  $("ftitle").textContent=core===3?"Agent splnil misi!":`Splněno ${core} ze 3 – doplň, co chybí`;
+  $("fwhy").textContent=$("why").value.trim()?`„${$("why").value.trim()}“`:"";
+  $("fdate").textContent="Tajná mřížka · Informatika 5. r. · "+new Date().toLocaleString("cs-CZ")}
+</script>
+</body>
+</html>
