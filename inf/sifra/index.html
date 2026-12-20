@@ -43,6 +43,15 @@ label{font-weight:700;display:block;margin-top:12px}
 .final li{margin:6px 0}
 .big{font-size:56px}
 .small{font-size:15px;color:var(--soft)}
+.boxes{display:flex;flex-wrap:wrap;gap:10px 26px;margin:6px 0 14px}
+.word{display:flex;gap:6px}
+.lb{display:flex;flex-direction:column;align-items:center;gap:3px}
+.lb span{font-family:Consolas,monospace;font-size:17px;color:#555}
+.lb input{width:44px!important;height:48px;padding:0!important;text-align:center;font-size:24px!important;font-weight:700;border-radius:10px!important}
+.lb input.ok{background:#d9f7df;border-color:#2e9e4f!important;color:#1d6b34}
+.lb input.no{background:#fde4e1;border-color:#e0786b!important}
+.pct{font-size:22px;font-weight:700;margin-top:4px}
+.pct.full{color:#1d6b34}
 </style>
 </head>
 <body>
@@ -73,21 +82,20 @@ label{font-weight:700;display:block;margin-top:12px}
     <section class="card">
       <!-- 1 -->
       <div data-p="1">
-        <h2>1 · Rozlušti 2 zprávy</h2>
-        <p>Piš bez háčků a čárek. Lomítko / je mezera mezi slovy.</p>
-        <label>Zpráva a)</label>
-        <div class="code">31-23-41-15 / 41-34-26-32-15-32-11</div>
-        <input type="text" id="a1" autocomplete="off">
-        <label>Zpráva b)</label>
-        <div class="code">25-26-23-13 / 24-15 / 42-11-24-32-51</div>
-        <input type="text" id="a2" autocomplete="off">
-        <div class="row"><button class="btn go" id="c1">Zkontrolovat</button></div>
+        <h2>Úkol 1: Rozlušti dvě zprávy</h2>
+        <p>Pod každé číslo napiš písmeno z mřížky. Správné písmeno zezelená.</p>
+        <div class="tip">Příklad: <b>13</b> → řádek 1, sloupec 3 → <b>C</b></div>
+        <label>První zpráva</label>
+        <div class="boxes" data-msg="31-23-41-15 / 41-34-26-32-15-32-11"></div>
+        <label>Druhá zpráva</label>
+        <div class="boxes" data-msg="25-26-23-13 / 24-15 / 42-11-24-32-51"></div>
+        <div class="pct" id="pct1">Rozluštěno 0 %</div>
         <div class="msg" id="m1"></div>
       </div>
 
       <!-- 2 -->
       <div data-p="2" hidden>
-        <h2>2 · Zakóduj svou zprávu</h2>
+        <h2>Úkol 2: Zakóduj svou zprávu</h2>
         <p>Hoď kostkou a zakóduj zprávu se svým číslem. <b>Klikej na písmena v mřížce.</b></p>
         <div class="row" style="align-items:center"><button class="dice" id="dice" title="Hodit kostkou">🎲</button><span id="task" style="font-size:22px;font-weight:800"></span></div>
         <label>Tvůj kód (pro souseda)</label>
@@ -102,7 +110,7 @@ label{font-weight:700;display:block;margin-top:12px}
 
       <!-- 3 -->
       <div data-p="3" hidden>
-        <h2>3 · Rozlušti zprávu od souseda</h2>
+        <h2>Úkol 3: Rozlušti zprávu od souseda</h2>
         <p>Opiš čísla ze sousedovy obrazovky a napiš, co znamenají.</p>
         <label>Čísla od souseda</label>
         <input type="text" id="nb" placeholder="např. 41-33-44-11" autocomplete="off">
@@ -114,7 +122,7 @@ label{font-weight:700;display:block;margin-top:12px}
 
       <!-- 4 -->
       <div data-p="4" hidden>
-        <h2>4 · Proč klíč nikomu neukazuješ?</h2>
+        <h2>Úkol 4: Proč klíč nikomu neukazuješ?</h2>
         <p>Napiš <b>jednu celou větou</b>. Bez jmen a hesel.</p>
         <textarea id="why" maxlength="200"></textarea>
         <div class="row"><button class="btn go" id="c4">Uložit větu</button></div>
@@ -176,10 +184,15 @@ function mark(n,ok,el,txt){if(ok){done[n]=true;document.querySelector(`.st[data-
   el.className="msg "+(ok?"ok":"bad");el.textContent=txt}
 
 // 1
-$("c1").onclick=()=>{const a=norm($("a1").value),b=norm($("a2").value);
-  const okA=a==="MISE SPLNENA",okB=b==="KLIC JE TAJNY";
-  mark(1,okA&&okB,$("m1"),okA&&okB?"✅ Výborně, obě zprávy jsou správně! Pokračuj krokem 2.":
-   `❌ ${okA?"a) je správně, ":"Zkontroluj a). "}${okB?"b) je správně.":"Zkontroluj b)."} Tip: nejdřív řádek, pak sloupec.`)};
+document.querySelectorAll(".boxes").forEach(bx=>{bx.dataset.msg.split("/").forEach(w=>{const wd=document.createElement("div");wd.className="word";bx.appendChild(wd);
+  w.trim().split("-").forEach(n=>wd.insertAdjacentHTML("beforeend",`<label class="lb"><span>${n}</span><input type="text" maxlength="1" data-a="${back[n]}" autocomplete="off" aria-label="Písmeno pro ${n}"></label>`))})});
+const L1=[...document.querySelectorAll('[data-p="1"] .lb input')];
+L1.forEach((inp,i)=>inp.addEventListener("input",()=>{const v=norm(inp.value).slice(-1);inp.value=v;
+  inp.classList.toggle("ok",v===inp.dataset.a);inp.classList.toggle("no",!!v&&v!==inp.dataset.a);
+  if(v&&L1[i+1])L1[i+1].focus();
+  const p=Math.round(100*L1.filter(x=>x.classList.contains("ok")).length/L1.length);
+  const el=$("pct1");el.textContent=`Rozluštěno ${p} %`+(p===100?" ✅ Výborně! Pokračuj Úkolem 2.":"");el.classList.toggle("full",p===100);
+  if(p===100)mark(1,true,$("m1"),"")}));
 
 // 2
 const MSG=["SRAZ U LAVICKY","HLEDEJ ZELENOU KNIHU","POKLAD JE POD KVETINOU","HESLO NIKOMU NERIKEJ","ZITRA HRAJEME HRU","ROBOT SPI"];
